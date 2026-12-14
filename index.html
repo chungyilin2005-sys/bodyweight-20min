@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>每日 20 分鐘徒手健身</title>
-<meta name="claude:search" content="每天 20 分鐘的徒手健身教學與計時工具，每個動作附會動的火柴人示範圖，內含暖身、主訓練、收操的引導計時器，分初階、中階、進階三種強度。每個動作有要點與常見錯誤說明。完成後可記錄訓練，並以經驗值、等級、連續天數、週目標與成就徽章激勵持續運動，類似居家健身 App 或運動打卡紀錄本。計時時會用預錄的中文語音報動作名稱、一半、最後 10 秒與休息預告，可選關閉、精簡或完整提示。">
+<meta name="claude:search" content="每天 20 分鐘的徒手健身教學與計時工具，每個動作附會動的火柴人示範圖，內含暖身、主訓練、收操的引導計時器，分初階、中階、進階三種強度，也可以選 10 分鐘快速版。每個動作有要點與常見錯誤說明。完成後可記錄訓練，並以經驗值、等級、連續天數、週目標與成就徽章激勵持續運動，類似居家健身 App 或運動打卡紀錄本。計時時會用預錄的中文語音報動作名稱、一半、最後 10 秒與休息預告，可選關閉、精簡或完整提示。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ header p{margin:6px 0 14px;opacity:.92}
 <header>
  <div class="wrap">
   <h1>每日 20 分鐘・徒手練</h1>
-  <p>不用器材、不用出門，暖身 3 分＋主訓練 14 分＋收操 3 分。</p>
+  <p>不用器材、不用出門，暖身 3 分＋主訓練 14 分＋收操 3 分。沒力的日子就選 10 分鐘快速版。</p>
   <div class="stats">
    <div class="stat"><b class="num" id="sStreak">0</b><span>連續天數</span></div>
    <div class="stat"><b class="num" id="sWeek">0/5</b><span>本週目標</span></div>
@@ -117,6 +117,7 @@ h2{font-size:clamp(22px,4vw,30px);margin-bottom:12px}
 <section class="tab" id="t-train">
  <h2>今天練哪個強度？</h2>
  <div class="lvsel" id="lvsel"></div>
+ <div class="lvsel" id="dursel" role="group" aria-label="訓練時間"></div>
  <div class="trainer">
   <div class="stage" id="stage">
    <span class="phase" id="phase">準備開始</span>
@@ -126,7 +127,7 @@ h2{font-size:clamp(22px,4vw,30px);margin-bottom:12px}
    </div>
    <svg class="fig stfig" id="stFig" viewBox="-2 -8 204 124" hidden aria-hidden="true"></svg>
    <div class="exname" id="exname">按「開始」跟著做</div>
-   <p class="cue" id="cue">每個主訓練動作做 45 秒、休息 15 秒，7 個動作跑 2 輪。</p>
+   <p class="cue" id="cue"></p>
    <div class="ctrl">
     <button class="ghost" id="bPrev" aria-label="上一段">上一段</button>
     <button class="go" id="bGo">開始</button>
@@ -259,6 +260,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
  <ul class="rules">
   <li>每練 1 分鐘 ＝ 10 XP</li>
   <li>完整做完 20 分鐘課表 ＋50 XP</li>
+  <li>完整做完 10 分鐘快速版 ＋25 XP</li>
   <li>連續天數加成：連續第 N 天多得 N×5 XP（最多 +50）</li>
   <li>每週練滿 5 天，該週再 ＋100 XP</li>
  </ul>
@@ -322,7 +324,10 @@ const COOL=[
  ['嬰兒式',40,'跪坐往前趴，手往前伸，慢慢吐氣','cd3',['跪姿，臀部坐回腳跟','上身往前趴，雙手往前伸直，額頭輕靠地面','慢慢深呼吸，感覺背部放鬆']]];
 const CHEER=['今天的你，又比昨天更強一點。','肌肉不會說謊，你的努力它都記得。','最難的不是動作，是開始——而你做到了。','20 分鐘換一整天的好精神，划算！','習慣是一次一次堆出來的，今天也堆上去了。','流汗的樣子最帥，繼續保持。'];
 const HOLD=['plank0','plank1','bug2'];
-const SIDE={wm1:[{l:15,k:'dir'}],wm2:[{l:15,k:'dir'}],cd0:[{l:30,k:'side'}],cd2:[{l:20,k:'side'}]};
+const SIDE={wm1:'dir',wm2:'dir',cd0:'side',cd2:'side'};
+const sideCue=(k,sec)=>SIDE[k]?[{l:Math.round(sec/2),k:SIDE[k]}]:undefined;
+/* 10 分鐘快速版：暖身 2 分（4 個動作各 30 秒）＋主訓練 7 分（1 輪）＋收操 1 分（2 個伸展各 30 秒） */
+const QUICK={warm:[['wm0',30],['wm1',30],['wm2',30],['wm4',30]],cool:[['cd0',30,'扶牆抓腳背拉向臀部，15 秒後換腳'],['cd1',30]]};
 const TITLES=['暖身新手','起步者','規律練習者','體能進步中','自律達人','鋼鐵意志','體能教練級','徒手大師','傳奇鐵人'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,6 +340,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 
 let sessions=ls.get('bw20.sessions',[]);
 let level=ls.get('bw20.level',0);
+let dur=ls.get('bw20.dur',20)===10?10:20;
 let db=null,col=null;
 
 /* ---------- stats ---------- */
@@ -343,7 +349,7 @@ function calc(){
  const days={};sessions.forEach(s=>{days[s.date]=(days[s.date]||0)+s.min});
  const ds=Object.keys(days).sort();
  let xp=0,run=0,best=0,prev=null;
- sessions.forEach(s=>{xp+=s.min*10+(s.full?50:0)});
+ sessions.forEach(s=>{xp+=s.min*10+(s.full?(s.dur===10?25:50):0)});
  ds.forEach(d=>{run=(prev&&ymd(addD(pd(prev),1))===d)?run+1:1;best=Math.max(best,run);xp+=Math.min(run,10)*5;prev=d});
  const wk={};ds.forEach(d=>{const k=ymd(weekStart(pd(d)));wk[k]=(wk[k]||0)+1});
  let goodWeeks=0;Object.values(wk).forEach(n=>{if(n>=5){goodWeeks++;xp+=100}});
@@ -366,7 +372,7 @@ const BADGES=[
  ['50','半百戰士','累積 50 次訓練',s=>s.cnt>=50],
  ['300','三百分鐘','累積 300 分鐘',s=>s.total>=300],
  ['千','千分鐘鐵人','累積 1000 分鐘',s=>s.total>=1000],
- ['滿','完整課表','完整做完一次 20 分鐘',s=>sessions.some(x=>x.full)],
+ ['滿','完整課表','完整做完一次 20 分鐘',s=>sessions.some(x=>x.full&&x.dur!==10)],
  ['進','挑戰進階','完成一次進階課表',s=>sessions.some(x=>x.lv===2)],
  ['晨','早起鳥','早上 8 點前完成訓練',s=>sessions.some(x=>x.ts&&new Date(x.ts).getHours()<8)]
 ];
@@ -390,7 +396,7 @@ function render(){
  const list=[...sessions].sort((x,y)=>(y.date+y.ts).localeCompare(x.date+x.ts));
  $('histTitle').textContent='歷史紀錄（'+list.length+' 筆）';
  $('hist').innerHTML=list.length?list.map(x=>{const d=pd(x.date);
-  return '<li><div class="d"><b class="num">'+d.getDate()+'</b><span class="small">'+(d.getMonth()+1)+' 月</span></div><div class="m">'+x.min+' 分鐘・'+LV[x.lv]+'・'+['','輕鬆','剛好','很硬'][x.feel]+(x.full?'・完整課表':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><button class="del" data-id="'+esc(x.id)+'">刪除</button></li>'}).join(''):'<li><div></div><div class="m">還沒有紀錄。到「今日訓練」按下開始，完成後就會出現在這裡。</div><div></div></li>';
+  return '<li><div class="d"><b class="num">'+d.getDate()+'</b><span class="small">'+(d.getMonth()+1)+' 月</span></div><div class="m">'+x.min+' 分鐘・'+LV[x.lv]+'・'+['','輕鬆','剛好','很硬'][x.feel]+(x.full?(x.dur===10?'・10 分鐘快速版':'・完整課表'):'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><button class="del" data-id="'+esc(x.id)+'">刪除</button></li>'}).join(''):'<li><div></div><div class="m">還沒有紀錄。到「今日訓練」按下開始，完成後就會出現在這裡。</div><div></div></li>';
  // badges
  const on=BADGES.filter(b=>b[3](s)).length;
  $('bdTitle').textContent='成就徽章（'+on+'/'+BADGES.length+'）';
@@ -401,19 +407,23 @@ function render(){
 /* ---------- plan ---------- */
 let segs=[];
 function build(){
- segs=WARM.map(w=>({ph:'暖身',n:w[0],sec:w[1],cue:w[2],fig:w[3],vk:'n_'+w[3],bk:w[3],cues:SIDE[w[3]]}));
- for(let r=0;r<2;r++)EX.forEach((e,i)=>{
-  const lastEx=i===EX.length-1,key=e.k+level;
-  segs.push({ph:'第 '+(r+1)+' 輪',n:e.v[level],sec:45,cue:e.tips[0]+'；'+e.tips[1]+'。',work:1,ex:e.k,vk:'n_'+key,bk:key,fin:r===1&&lastEx,
+ const quick=dur===10,rounds=quick?1:2;
+ const W=quick?QUICK.warm.map(([k,sec])=>{const w=WARM.find(x=>x[3]===k);return[w[0],sec,w[2],k]}):WARM;
+ const C=quick?QUICK.cool.map(([k,sec,cue])=>{const c=COOL.find(x=>x[3]===k);return[c[0],sec,cue||c[2],k]}):COOL;
+ segs=W.map(w=>({ph:'暖身',n:w[0],sec:w[1],cue:w[2],fig:w[3],vk:'n_'+w[3],bk:w[3],cues:sideCue(w[3],w[1])}));
+ for(let r=0;r<rounds;r++)EX.forEach((e,i)=>{
+  const lastEx=i===EX.length-1,key=e.k+level,lastR=r===rounds-1;
+  segs.push({ph:quick?'主訓練':'第 '+(r+1)+' 輪',n:e.v[level],sec:45,cue:e.tips[0]+'；'+e.tips[1]+'。',work:1,ex:e.k,vk:'n_'+key,bk:key,fin:lastR&&lastEx,
    cues:[HOLD.includes(key)?{l:30,k:'hold30'}:{l:23,k:'half'},{l:10,k:'last10',lite:1}]});
-  const nx=i<EX.length-1?EX[i+1].v[level]:(r===0?EX[0].v[level]+'（第 2 輪）':'收操伸展');
-  const nk=i<EX.length-1?EX[i+1].k:(r===0?EX[0].k:null);
-  segs.push({ph:'休息',n:'休息',sec:15,cue:'下一個：'+nx,rest:1,nx:nk,nvk:nk?'n_'+nk+level:null,r1:r===0&&lastEx,last:r===1&&lastEx});
+  const nx=i<EX.length-1?EX[i+1].v[level]:(!lastR?EX[0].v[level]+'（第 2 輪）':'收操伸展');
+  const nk=i<EX.length-1?EX[i+1].k:(!lastR?EX[0].k:null);
+  segs.push({ph:'休息',n:'休息',sec:15,cue:'下一個：'+nx,rest:1,nx:nk,nvk:nk?'n_'+nk+level:null,r1:!lastR&&lastEx,last:lastR&&lastEx});
  });
- COOL.forEach(c=>segs.push({ph:'收操',n:c[0],sec:c[1],cue:c[2],cool:1,fig:c[3],vk:'n_'+c[3],cues:SIDE[c[3]]}));
- $('planTitle').textContent=LV[level]+'課表・20 分鐘';
+ C.forEach(c=>segs.push({ph:'收操',n:c[0],sec:c[1],cue:c[2],cool:1,fig:c[3],vk:'n_'+c[3],cues:sideCue(c[3],c[1])}));
+ $('planTitle').textContent=LV[level]+'課表・'+dur+' 分鐘'+(quick?'快速版':'');
  let acc=0;$('planList').innerHTML=segs.map((g,i)=>{const t=acc;acc+=g.sec;return g.rest?'':'<li data-i="'+i+'"><span class="tg">'+g.ph+'</span><span>'+g.n+'</span><span class="sec num">'+mm(t)+'</span></li>'}).join('');
  $('lvsel').innerHTML=LV.map((l,i)=>'<button data-l="'+i+'" aria-pressed="'+(i===level)+'">'+l+'</button>').join('');
+ $('dursel').innerHTML=[20,10].map(m=>'<button data-m="'+m+'" aria-pressed="'+(m===dur)+'">'+m+' 分鐘'+(m===10?'（快速版）':'')+'</button>').join('');
 }
 
 /* ---------- timer ---------- */
@@ -472,12 +482,12 @@ function show(){
  $('phase').style.background=g.rest?'var(--line)':g.cool?'var(--blue)':g.work?'var(--red)':'var(--yel)';
  $('phase').style.color=g.rest?'var(--ink)':g.work||g.cool?'#fff':'#1d1d1f';
  $('arc').style.stroke=g.rest?'var(--mute)':g.cool?'var(--blue)':g.work?'var(--red)':'#e0b300';
- $('clock').textContent=started?mm(left):'20:00';
+ $('clock').textContent=started?mm(left):mm(TOTAL());
  $('exname').textContent=started?g.n:'按「開始」跟著做';
- const ex=!started?null:g.work?g.ex+level:g.rest?(g.nx?g.nx+level:COOL[0][3]):g.fig||null;stKey=ex;
+ const ex=!started?null:g.work?g.ex+level:g.rest?(g.nx?g.nx+level:segs[segs.length-1].cool?segs.find(x=>x.cool).fig:null):g.fig||null;stKey=ex;
  $('stFig').toggleAttribute('hidden',!ex);$('stFig').classList.toggle('next',!!g.rest);if(ex&&RM.matches)draw($('stFig'),ex,0);
- $('cue').textContent=started?g.cue:'每個主訓練動作做 45 秒、休息 15 秒，7 個動作跑 2 輪。';
- $('segInfo').textContent=started?'第 '+(idx+1)+'/'+segs.length+' 段':'共 20 分鐘';
+ $('cue').textContent=started?g.cue:'每個主訓練動作做 45 秒、休息 15 秒，7 個動作跑 '+(dur===10?'1 輪（10 分鐘快速版）':'2 輪')+'。';
+ $('segInfo').textContent=started?'第 '+(idx+1)+'/'+segs.length+' 段':'共 '+dur+' 分鐘';
  $('arc').style.strokeDashoffset=started?326.7*(1-left/g.sec):0;
  const passed=segs.slice(0,idx).reduce((a,x)=>a+x.sec,0)+(g.sec-left);
  $('ovFill').style.width=(started?passed/TOTAL()*100:0)+'%';
@@ -502,10 +512,10 @@ function pause(){run=false;clearInterval(tick);stopBeats();hush();show();lock(fa
 function reset(){pause();started=false;idx=0;left=segs[0].sec;doneSec=0;show()}
 let pending=null,feel=2;
 function finish(full){
- pause();if(full&&vmode==='full')speak(['finish']);const min=full?20:Math.round(doneSec/60);
+ pause();if(full){if(dur===20){if(vmode==='full')speak(['finish'])}else{beep(880,.2);setTimeout(()=>beep(1175,.35),260)}}const min=full?dur:Math.round(doneSec/60);
  if(min<1){reset();return}
- pending={min,full,lv:level};feel=2;$('mNote').value='';
- $('mMin').textContent=min+' 分鐘'+(full?'・完整課表':'');
+ pending={min,full,lv:level,dur};feel=2;$('mNote').value='';
+ $('mMin').textContent=min+' 分鐘'+(full?(dur===10?'・快速版完成':'・完整課表'):'');
  document.querySelectorAll('#mFeel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==='2'));
  $('mSave').hidden=false;
 }
@@ -515,6 +525,7 @@ function persist(){ls.set('bw20.sessions',sessions)}
 function addSession(o){
  const before=calc();
  const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:o.date||ymd(new Date()),ts:o.ts||new Date().toISOString(),min:o.min,lv:o.lv,feel:o.feel,note:o.note||'',full:!!o.full};
+ if(o.full&&o.dur===10)s.dur=10;
  if(!db)s.pending=1;
  sessions.push(s);persist();
  if(db)col.doc(s.id).set(strip(s)).catch(()=>{s.pending=1;persist()});
@@ -641,6 +652,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('section.tab').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
 });
 $('lvsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;ls.set('bw20.level',level);build();reset();syncVars()};
+$('dursel').onclick=e=>{const b=e.target.closest('button');if(!b)return;dur=+b.dataset.m===10?10:20;ls.set('bw20.dur',dur);build();reset()};
 $('bGo').onclick=()=>run?pause():start();
 $('bNext').onclick=()=>{if(started)enter(idx+1)};
 $('bPrev').onclick=()=>{if(started)enter(idx-1)};
@@ -657,7 +669,7 @@ $('hist').onclick=e=>{const b=e.target.closest('.del');if(!b)return;
  const id=b.dataset.id;sessions=sessions.filter(s=>s.id!==id);persist();if(db)col.doc(id).delete().catch(()=>{});render()};
 $('bCopy').onclick=async()=>{const t=JSON.stringify(sessions.map(strip));$('bkTxt').value=t;try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='已複製 '+sessions.length+' 筆紀錄。'}catch(e){$('bkTxt').select();$('bkMsg').textContent='無法自動複製，請手動全選上方文字複製。'}};
 $('bImp').onclick=()=>{try{const arr=JSON.parse($('bkTxt').value);if(!Array.isArray(arr))throw 0;const have=new Set(sessions.map(s=>s.id));let n=0;
- arr.forEach(r=>{if(r&&r.id&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!have.has(String(r.id))){const s={id:String(r.id),date:r.date,ts:String(r.ts||''),min:Math.max(1,Math.min(180,+r.min||0)),lv:[0,1,2].includes(+r.lv)?+r.lv:0,feel:[1,2,3].includes(+r.feel)?+r.feel:2,note:String(r.note||'').slice(0,80),full:!!r.full};if(!db)s.pending=1;sessions.push(s);if(db)col.doc(s.id).set(s).catch(()=>{});n++}});
+ arr.forEach(r=>{if(r&&r.id&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!have.has(String(r.id))){const s={id:String(r.id),date:r.date,ts:String(r.ts||''),min:Math.max(1,Math.min(180,+r.min||0)),lv:[0,1,2].includes(+r.lv)?+r.lv:0,feel:[1,2,3].includes(+r.feel)?+r.feel:2,note:String(r.note||'').slice(0,80),full:!!r.full};if(+r.dur===10)s.dur=10;if(!db)s.pending=1;sessions.push(s);if(db)col.doc(s.id).set(s).catch(()=>{});n++}});
  persist();render();$('bkMsg').textContent='已匯入 '+n+' 筆新紀錄。'}catch(e){$('bkMsg').textContent='格式不正確，請貼上「複製備份」產生的文字。'}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run){lock(true);if(ac&&ac.state!=='running'){wakeAC();beats()}}});
 $('optVoice').value=vmode;
