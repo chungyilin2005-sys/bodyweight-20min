@@ -21,6 +21,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e5482e">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="徒手健身">
 </head>
 <body>
 
@@ -668,5 +677,7 @@ if(!RM.matches)requestAnimationFrame(frame);
 RM.addEventListener&&RM.addEventListener('change',()=>{syncVars();document.querySelectorAll('#warmList .fig,#coolList .fig').forEach(f=>draw(f,f.dataset.k,0));if(!RM.matches)requestAnimationFrame(frame)});
 }
 </script>
+<!-- PWA -->
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
