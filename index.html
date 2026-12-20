@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>每日 20 分鐘徒手健身</title>
+<!-- NoUploadWeb：搜尋與分享用的說明 -->
+<meta name="description" content="不用器材的每日課表，有暖身、收操、語音提示和訓練紀錄。免費、免註冊，資料只存在你自己的瀏覽器。">
+<link rel="canonical" href="https://nouploadweb.com/bodyweight-20min/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NoUploadWeb">
+<meta property="og:title" content="每日 20 分鐘徒手健身｜NoUploadWeb">
+<meta property="og:description" content="不用器材的每日課表，有暖身、收操、語音提示和訓練紀錄。免費、免註冊，資料只存在你自己的瀏覽器。">
+<meta property="og:url" content="https://nouploadweb.com/bodyweight-20min/">
 <meta name="claude:search" content="每天 20 分鐘的徒手健身教學與計時工具，每個動作附會動的火柴人示範圖，內含暖身、主訓練、收操的引導計時器，分初階、中階、進階三種強度，也可以選 10 分鐘快速版。每個動作有要點與常見錯誤說明。完成後可記錄訓練，並以經驗值、等級、連續天數、週目標與成就徽章激勵持續運動，類似居家健身 App 或運動打卡紀錄本。計時時會用預錄的中文語音報動作名稱、一半、最後 10 秒與休息預告，可選關閉、精簡或完整提示。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -268,6 +276,35 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
  <div class="lvtable" id="lvtable"></div>
 </section>
 </main>
+
+<!-- 說明、常見問題、加到主畫面（寫在 HTML 裡，Google 也讀得到；不主動跳安裝提示，按鈕只在這裡） -->
+<style>
+.site-about{max-width:720px;margin:40px auto 0;padding:0 18px;font-size:15px;color:var(--mute)}
+.site-about h2{font-size:17px;margin:22px 0 6px;color:var(--ink)}
+.site-about p{margin:0 0 8px}
+</style>
+<section class="site-about" aria-label="說明">
+ <h2>關於每日 20 分鐘徒手健身</h2>
+ <p>不用器材、不用出門的每日課表：暖身 3 分、主訓練 14 分、收操 3 分，沒力的日子可以選 10 分鐘快速版。每個動作有初階、中階、進階三個版本，練完可以記錄，累積經驗值和徽章。</p>
+ <h2>常見問題</h2>
+ <p><b>要收費嗎？</b>免費使用，也不用註冊帳號。</p>
+ <p><b>沒有網路也能用嗎？</b>打開過一次之後，課表、動作教學和語音提示都會存在手機裡，沒網路也能練。</p>
+ <p><b>訓練紀錄會上傳嗎？</b>不會。紀錄只存在你目前使用的瀏覽器裡。換手機前，到「訓練紀錄」的「備份與還原」複製備份，再到新手機匯入。</p>
+ <h2>加到手機主畫面</h2>
+ <p>加到主畫面後，點圖示就能像 App 一樣全螢幕開啟。</p>
+ <p><b>iPhone／iPad：</b>用 Safari 開啟本頁，按下方的「分享」按鈕，選「加入主畫面」。主畫面的 App 和 Safari 的紀錄是分開的，可以用「備份與還原」搬過去。</p>
+ <p><b>Android：</b>用 Chrome 開啟本頁，點右上角選單「⋮」，選「安裝應用程式」或「加到主畫面」。</p>
+ <p><button class="btn2" type="button" id="installBtn" hidden>安裝到主畫面</button></p>
+</section>
+<script>
+// 安裝按鈕：瀏覽器可以安裝時（beforeinstallprompt）才顯示，不讓瀏覽器自己跳提示
+(function(){
+  var deferred=null, b=document.getElementById('installBtn');
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(b)b.hidden=false;});
+  addEventListener('appinstalled',function(){if(b)b.hidden=true;});
+  if(b)b.addEventListener('click',function(){if(!deferred)return;var p=deferred;deferred=null;p.prompt();p.userChoice.then(function(){b.hidden=true;});});
+})();
+</script>
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
