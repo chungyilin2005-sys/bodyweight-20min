@@ -1,6 +1,6 @@
 // 徒手健身 PWA 的 service worker：先用快取（cache-first），沒有才上網。
 // 改了 index.html 或圖示後，把 VERSION 加一，使用者下次開啟時會換成新快取。
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'bodyweight-20min-' + VERSION;
 const FILES = [
   './',
